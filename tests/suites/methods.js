@@ -253,3 +253,61 @@ test('clearDates - updates state to allow correct range enforcement', function (
 	equal(picker.pickers[0].element.val(), "2019-03-30");
 	equal(picker.pickers[1].element.val(), "2019-03-30");
 });
+
+test('clearDates clears every range input without copying a date back', function(){
+    var range = $('<div class="input-daterange"><input value="2024-05-10"><input value="2024-05-20"></div>')
+        .appendTo('#qunit-fixture')
+        .datepicker({format: 'yyyy-mm-dd'});
+    var inputs = range.find('input');
+    var changes = [];
+
+    inputs.on('changeDate', function(event){
+        changes.push(event.dates.length);
+    });
+    range.datepicker('clearDates');
+
+    deepEqual(inputs.map(function(){ return this.value; }).get(), ['', '']);
+    strictEqual(inputs.eq(0).datepicker('getUTCDate'), null);
+    strictEqual(inputs.eq(1).datepicker('getUTCDate'), null);
+    deepEqual(changes, [0, 0], 'each input announces its cleared selection once');
+});
+
+test('clearing a range endpoint leaves an empty neighbor empty', function(){
+    var range = $('<div class="input-daterange"><input><input value="2024-05-20"></div>')
+        .appendTo('#qunit-fixture')
+        .datepicker({format: 'yyyy-mm-dd'});
+    var inputs = range.find('input');
+    var neighborChanges = 0;
+
+    inputs.eq(0).on('changeDate', function(){ neighborChanges++; });
+    inputs.eq(1).datepicker('clearDates');
+
+    equal(inputs.eq(0).val(), '');
+    strictEqual(inputs.eq(0).datepicker('getUTCDate'), null);
+    strictEqual(inputs.eq(1).datepicker('getUTCDate'), null);
+    equal(neighborChanges, 0);
+});
+
+test('clearing a range input by typing updates the highlighted dates', function(){
+    var range = $('<div class="input-daterange"><input value="2024-05-10"><input value="2024-05-20"></div>')
+        .appendTo('#qunit-fixture')
+        .datepicker({format: 'yyyy-mm-dd'});
+    var inputs = range.find('input');
+
+    inputs.eq(0).val('').trigger($.Event('keyup', {keyCode: 8}));
+
+    strictEqual(inputs.eq(0).datepicker('getUTCDate'), null);
+    equal(inputs.eq(1).val(), '2024-05-20');
+    deepEqual(inputs.eq(1).data('datepicker').range, [Date.UTC(2024, 4, 20)]);
+});
+
+test('changing a range endpoint checks dates beyond an empty input', function(){
+    var range = $('<div class="input-daterange"><input value="2024-05-10"><input><input value="2024-05-20"></div>')
+        .appendTo('#qunit-fixture')
+        .datepicker({format: 'yyyy-mm-dd'});
+    var inputs = range.find('input');
+
+    inputs.eq(2).datepicker('setDate', '2024-05-05');
+
+    deepEqual(inputs.map(function(){ return this.value; }).get(), ['2024-05-05', '2024-05-05', '2024-05-05']);
+});
