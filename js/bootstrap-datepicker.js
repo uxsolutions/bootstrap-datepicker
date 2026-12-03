@@ -589,8 +589,8 @@
 
 		clearDates: function(){
 			this.inputField.val('');
-			this._trigger('changeDate');
 			this.update();
+			this._trigger('changeDate');
 			if (this.o.autoclose) {
 				this.hide();
 			}
@@ -1532,7 +1532,8 @@
 		delete options.keepEmptyValues;
 
 		datepickerPlugin.call($(this.inputs), options)
-			.on('changeDate', $.proxy(this.dateUpdated, this));
+			.on('changeDate', $.proxy(this.dateUpdated, this))
+			.on('clearDate', $.proxy(this.updateDates, this));
 
 		this.pickers = $.map(this.inputs, function(i){
 			return $.data(i, 'datepicker');
@@ -1565,46 +1566,29 @@
 			// there is a better mechanism.
 			if (this.updating)
 				return;
+			var dp = $.data(e.target, 'datepicker'),
+				new_date = dp && dp.getUTCDate(),
+				changedIndex = $.inArray(e.target, this.inputs),
+				keepEmptyValues = this.keepEmptyValues;
+			if (!new_date || changedIndex === -1)
+				return;
 			this.updating = true;
 
-			var dp = $.data(e.target, 'datepicker');
-
-			if (dp === undefined) {
-				return;
-			}
-
-			var new_date = dp.getUTCDate(),
-				keep_empty_values = this.keepEmptyValues,
-				i = $.inArray(e.target, this.inputs),
-				j = i - 1,
-				k = i + 1,
-				l = this.inputs.length;
-			if (i === -1)
-				return;
-
-			$.each(this.pickers, function(i, p){
-				if (!p.getUTCDate() && (p === dp || !keep_empty_values))
-					p.setUTCDate(new_date);
+			$.each(this.pickers, function(index, picker){
+				var date = picker.getUTCDate(),
+					fillEmpty = !date && !keepEmptyValues,
+					outOfOrder = date && ((index < changedIndex && date > new_date) ||
+						(index > changedIndex && date < new_date));
+				if (fillEmpty || outOfOrder)
+					picker.setUTCDate(new_date);
 			});
-
-			if (new_date < this.dates[j]){
-				// Date being moved earlier/left
-				while (j >= 0 && new_date < this.dates[j] && (this.pickers[j].element.val() || "").length > 0) {
-					this.pickers[j--].setUTCDate(new_date);
-				}
-			} else if (new_date > this.dates[k]){
-				// Date being moved later/right
-				while (k < l && new_date > this.dates[k] && (this.pickers[k].element.val() || "").length > 0) {
-					this.pickers[k++].setUTCDate(new_date);
-				}
-			}
 			this.updateDates();
 
 			delete this.updating;
 		},
 		destroy: function(){
 			$.map(this.pickers, function(p){ p.destroy(); });
-			$(this.inputs).off('changeDate', this.dateUpdated);
+			$(this.inputs).off('changeDate', this.dateUpdated).off('clearDate', this.updateDates);
 			delete this.element.data().datepicker;
 		},
 		remove: alias('destroy', 'Method `remove` is deprecated and will be removed in version 2.0. Use `destroy` instead')
