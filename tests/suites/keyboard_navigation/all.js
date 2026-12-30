@@ -12,6 +12,26 @@ module('Keyboard Navigation (All)', {
     }
 });
 
+if (window.matchMedia && window.matchMedia('(forced-colors: active)').matches){
+    test('Forced colors distinguish the selection from keyboard focus', function(){
+        this.input.val('12-05-2026');
+        this.dp.update();
+        this.input.trigger({type: 'keydown', keyCode: 39});
+
+        var selected = this.picker.find('.day.active'),
+            focused = this.picker.find('.day.focused');
+        equal(selected.text(), '12');
+        equal(focused.text(), '13');
+        equal(selected.css('text-decoration-line'), 'underline', 'Selection is underlined');
+        equal(focused.css('outline-style'), 'solid', 'Focus is outlined');
+
+        this.input.trigger({type: 'keydown', keyCode: 37});
+        var both = this.picker.find('.day.active.focused');
+        equal(both.css('text-decoration-line'), 'underline', 'Selection remains visible');
+        equal(both.css('outline-style'), 'solid', 'Focus remains visible on the selected day');
+    });
+}
+
 test('TAB hides picker', function(){
     var target;
 

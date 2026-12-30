@@ -13,6 +13,10 @@ repo:
 
     $ grunt test
 
+To run the forced-colors keyboard test, rebuild the styles with `grunt dist-css`,
+enable forced colors in the OS or browser developer tools, then reload
+`tests/tests.html`.
+
 # Adding tests
 
 Tests go in js files in the `tests/suites/` directory tree. QUnit organizes
