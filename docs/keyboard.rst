@@ -19,6 +19,8 @@ enter
 
 When the picker is visible, enter will toggle the focused date (if there is one).  When the picker is not visible, enter will have normal effects -- submitting the current form, etc.
 
+In the day view, enter can only select a day that can be clicked in the displayed calendar.  If ``beforeShowDay`` disables the focused day, pressing enter leaves the selection unchanged and the picker open.
+
 When the date is deselected, the ``clearDate`` event is triggered; otherwise, the ``changeDate`` event is triggered.  If ``autoclose`` is enabled, the picker will be hidden after selection or deselection.
 
 escape

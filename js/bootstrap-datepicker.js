@@ -1478,6 +1478,14 @@
 						break;
 					focusDate = this.focusDate || this.dates.get(-1) || this.viewDate;
 					if (this.o.keyboardNavigation) {
+						// Only select a day that can be clicked in the current view.
+						if (this.viewMode === 0 && !this.picker.find(
+							'td.day:not(.disabled)[data-date="' + this._zero_utc_time(focusDate).valueOf() + '"]'
+						).length){
+							e.preventDefault();
+							e.stopPropagation();
+							break;
+						}
 						this._toggle_multidate(focusDate);
 						dateChanged = true;
 					}
