@@ -340,6 +340,27 @@ test('Assume nearby year - this century (+ 13 years)', patch_date(function(Date)
     equal(this.input.val(), '02/14/1923');
 }));
 
+test('Assume nearby year - zero threshold includes this year but not next year', patch_date(function(Date){
+    Date.now = function(){
+        return UTCDate(2024, 4, 31).getTime();
+    };
+    this.input
+        .val('01/01/24')
+        .datepicker({format: 'mm/dd/yyyy', assumeNearbyYear: 0})
+        .datepicker('setValue');
+    equal(this.input.val(), '01/01/2024');
+
+    this.input.datepicker('update', '01/01/25');
+    equal(this.input.val(), '01/01/1925');
+}));
+
+test('Assume nearby year - false leaves a two-digit year unchanged', function(){
+    this.input
+        .val('01/01/25')
+        .datepicker({format: 'mm/dd/yyyy', assumeNearbyYear: false});
+    equal(this.input.datepicker('getUTCDate').getUTCFullYear(), 25);
+});
+
 test('Assume nearby year - this century (+ 13 years, threshold = 30)', patch_date(function(Date){
     Date.now = function(){
         return UTCDate(2012, 4, 31).getTime();
